@@ -1,0 +1,19 @@
+import {randomBytes,createHash,timingSafeEqual} from 'node:crypto';
+export const fail=(status,message)=>{throw Object.assign(Error(message),{status})};
+export const token=()=>randomBytes(32).toString('base64url');
+export const hash=t=>createHash('sha256').update(t).digest('hex');
+export const validToken=(t,h)=>typeof t==='string'&&/^[A-Za-z0-9_-]{43}$/.test(t)&&typeof h==='string'&&/^[a-f0-9]{64}$/.test(h)&&timingSafeEqual(Buffer.from(hash(t),'hex'),Buffer.from(h,'hex'));
+export const distance=(a,b,c,d)=>{const rad=x=>x*Math.PI/180;const h=Math.sin(rad(c-a)/2)**2+Math.cos(rad(a))*Math.cos(rad(c))*Math.sin(rad(d-b)/2)**2;return 6371000*2*Math.asin(Math.min(1,Math.sqrt(h)))};
+export const coordinates=p=>p&&typeof p.latitude==='number'&&typeof p.longitude==='number'&&Number.isFinite(p.latitude)&&Number.isFinite(p.longitude)&&Math.abs(p.latitude)<=90&&Math.abs(p.longitude)<=180;
+export function verifyLocation(s,p){if(!s.geofenceEnabled)return {verificationStatus:'disabled'};if(!coordinates(p))fail(400,'Location permission or valid coordinates required.');const d=distance(s.latitude,s.longitude,p.latitude,p.longitude);if(d>s.geofenceRadius)fail(403,'Outside the permitted radius.');return {latitude:p.latitude,longitude:p.longitude,distanceFromCollege:d,verificationStatus:'inside'};}
+export function validateSession(s,secret,now=Date.now()){if(!s||!validToken(secret,s.tokenHash))fail(400,'Invalid QR code.');if(s.status!=='active')fail(409,'Inactive or closed session.');if(now>=s.endsAt||now>=s.qrExpiresAt)fail(410,'Expired QR code.');}
+export function validateScan(s,secret,studentId,now=Date.now()){validateSession(s,secret,now);if(!s.roster.includes(studentId))fail(403,'This session is not assigned to you.');}
+export const summary=rows=>{const present=rows.filter(r=>r.status==='present').length;return {total:rows.length,present,absent:rows.length-present,pct:rows.length?Math.round(1000*present/rows.length)/10:0}};
+export const dateKey=()=>new Date(Date.now()+19800000).toISOString().slice(0,10);
+export const canCorrect=(user,row)=>user.role==='admin'||(user.role==='faculty'&&row.facultyId===user.id);
+
+export function mobileLocation(s,p){if(!coordinates(p))fail(400,'Location permission or valid coordinates required.');if(!coordinates(s)||!Number.isFinite(s.geofenceRadius)||s.geofenceRadius<=0)fail(503,'Session location is not configured.');if(!Number.isFinite(p.accuracy)||p.accuracy<0||p.accuracy>Math.min(100,s.geofenceRadius))fail(400,'GPS accuracy is too poor. Retry outdoors or near a window.');const d=distance(s.latitude,s.longitude,p.latitude,p.longitude);if(d>s.geofenceRadius)fail(403,`Outside the permitted radius: ${Math.round(d)} m away; allowed ${s.geofenceRadius} m.`);return {latitude:p.latitude,longitude:p.longitude,distanceFromCollege:d,gpsAccuracy:p.accuracy,verificationStatus:'inside'};}
+export function qrURL(code,base){let u;try{u=new URL(base)}catch{fail(503,'Set PUBLIC_ATTENDANCE_URL to the local HTTPS frontend URL in backend/.env.')}if(u.protocol!=='https:'||['localhost','127.0.0.1','::1','[::1]','0.0.0.0'].includes(u.hostname)||u.username||u.password||u.pathname!=='/'||u.search||u.hash)fail(503,'PUBLIC_ATTENDANCE_URL must be a non-loopback HTTPS origin, e.g. https://192.168.1.10:5173.');return `${u.origin}/attendance/session/${encodeURIComponent(code)}`;}
+
+export const singleLinkedStudent=(parent,students)=>parent?.childrenIds?.length===1&&students.length===1&&parent.childrenIds[0]===students[0].id?students:[];
+export function canManageStudent(permitted,op,prior,values={}){return (op==='create'?permitted.has(values.classId):!!prior&&permitted.has(prior.classId))&&(!Object.hasOwn(values,'classId')||permitted.has(values.classId))&&!['parentId','parentName','parentPhone'].some(k=>Object.hasOwn(values,k))&&!(op==='delete'&&prior?.parentId);}

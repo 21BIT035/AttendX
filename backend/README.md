@@ -1,0 +1,2 @@
+# AttendX backend
+See ../README.md and ../LOCAL_SETUP.md for native MongoDB, environment, first-run seed/bootstrap, trusted LAN HTTPS and API instructions. `npm ci`, `npm run setup:local`, `npm run seed` (fresh demo only) or `npm run bootstrap` (real empty database), `npm run dev`. `npm test` runs offline tests and optionally HTTP integration tests against a disposable seeded instance. Backend listens on 127.0.0.1:5000. Use the Vite HTTPS reverse proxy for mobile clients.

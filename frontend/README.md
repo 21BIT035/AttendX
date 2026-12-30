@@ -1,0 +1,2 @@
+# AttendX frontend
+React JSX/Vite. Run `npm ci` and `npm run dev` with the backend running. For QR mobile attendance configure trusted LAN HTTPS as documented in ../LOCAL_SETUP.md. API base is `/api`, proxied to the backend. `npm run build` produces the production static bundle. No dashboard scanner; public attendance route is `/attendance/session/:code`. Use `VITE_ENABLE_DEMO=false` with real accounts.

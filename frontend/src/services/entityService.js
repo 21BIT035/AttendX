@@ -1,0 +1,11 @@
+import {api} from './apiConfig';
+const keys=['departments','classes','subjects','students','faculty','parents'];
+const omit=new Set(['id','userId','createdAt','updatedAt']);
+const same=(a,b)=>JSON.stringify(a??null)===JSON.stringify(b??null);
+function fields(row,prior={}){return Object.fromEntries([...new Set([...Object.keys(row),...Object.keys(prior)])].filter(k=>!omit.has(k)&&!same(row[k],prior[k])).map(k=>[k,row[k]??null]))}
+export async function applyChange(before,after,user){const changes=[];for(const key of keys){for(const row of after[key]){const prior=before[key].find(x=>x.id===row.id);const values=fields(row,prior);if(!prior||Object.keys(values).length)changes.push({key,id:row.id,op:prior?'update':'create',values})}for(const row of before[key])if(!after[key].some(x=>x.id===row.id))changes.push({key,id:row.id,op:'delete'});}if(changes.length)return api('/admin/changes',{method:'POST',body:{changes,revision:before.revision}});
+const changed=after.attendance.find(r=>before.attendance.some(x=>x.id===r.id&&x.status!==r.status));if(changed)return api(`/attendance/${encodeURIComponent(changed.id)}`,{method:'PATCH',body:{status:changed.status,reason:'Manual correction confirmed in attendance records'}});
+const note=after.notifications.find(n=>!before.notifications.some(x=>x.id===n.id));if(note)return api('/notifications',{method:'POST',body:{title:note.title,body:note.body,audience:note.audience}});
+const ids=after.notifications.filter(n=>(n.readBy||[]).includes(user.id)&&!before.notifications.find(x=>x.id===n.id)?.readBy?.includes(user.id)).map(n=>n.id);if(ids.length)return api('/notifications/read',{method:'POST',body:{ids}});
+const geo={};for(const k of ['name','latitude','longitude','radius','enabled','strictMode'])if(!same(before.geofence[k],after.geofence[k]))geo[k]=after.geofence[k];if(!same(before.settings?.alerts,after.settings?.alerts))geo.alerts=after.settings.alerts;if(Object.keys(geo).length)return api('/geofence',{method:'PATCH',body:geo});return null;}
+export const entityService=key=>({list:()=>api(`/admin/${key}`),get:id=>api(`/admin/${key}/${encodeURIComponent(id)}`),create:values=>api(`/admin/${key}`,{method:'POST',body:values}),update:(id,values)=>api(`/admin/${key}/${encodeURIComponent(id)}`,{method:'PATCH',body:values}),remove:id=>api(`/admin/${key}/${encodeURIComponent(id)}`,{method:'DELETE'})});

@@ -1,0 +1,75 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    -webkit-font-smoothing: antialiased;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-surface-50 text-ink-900 font-sans;
+  }
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply bg-surface-300 rounded-full;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-ink-400;
+  }
+}
+
+@layer components {
+  .card {
+    @apply bg-white rounded-2xl border border-surface-200/70 shadow-soft;
+  }
+  .input-base {
+    @apply w-full rounded-xl border border-surface-200 bg-white px-3.5 py-2.5 text-sm text-ink-900 placeholder:text-ink-400 outline-none transition-all duration-200 focus:border-primary-400 focus:ring-4 focus:ring-primary-100;
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-primary-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-primary-700 hover:shadow-pop active:scale-[.98] disabled:opacity-50 disabled:pointer-events-none;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-surface-200 bg-white px-4 py-2.5 text-sm font-semibold text-ink-700 transition-all duration-200 hover:border-surface-300 hover:bg-surface-50 active:scale-[.98] disabled:opacity-50 disabled:pointer-events-none;
+  }
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-danger px-4 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:bg-danger-dark active:scale-[.98] disabled:opacity-50 disabled:pointer-events-none;
+  }
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold;
+  }
+  .th {
+    @apply px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-ink-500;
+  }
+  .td {
+    @apply px-4 py-3.5 text-sm text-ink-700;
+  }
+}
+
+/* Ant Design token alignment */
+.ant-btn {
+  border-radius: 12px;
+  font-weight: 600;
+}
+
+/* Fullscreen QR mode */
+.qr-fullscreen {
+  background: radial-gradient(1200px 800px at 50% -10%, #dbe5fd 0%, #f8f9fc 55%);
+}
+
+/* Shared responsive refinements */
+main, .card { min-width: 0; }
+.ant-modal, .ant-drawer-content-wrapper { max-width: 100vw; }
+[data-theme="dark"] body, [data-theme="dark"] .bg-surface-50 { background: #111827; color:#e5e7eb; }
+[data-theme="dark"] .bg-white, [data-theme="dark"] .card, [data-theme="dark"] .input-base, [data-theme="dark"] .btn-secondary { background:#1f2937; color:#e5e7eb; border-color:#374151; }
+[data-theme="dark"] .text-ink-900, [data-theme="dark"] .text-ink-700 {color:#f3f4f6;}
+[data-theme="dark"] .text-ink-500, [data-theme="dark"] .text-ink-400 {color:#b5c2d4;}
+[data-theme="dark"] .bg-surface-100 {background:#273449;}
